@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Great Cafeteria Food Fight of 1914</title>
+    <style>
+        :root {
+            --bg-color: #f0f4f8;
+            --text-color: #2d3748;
+            --primary: #4299e1; /* Blue - Entente */
+            --secondary: #e53e3e; /* Red - Alliance */
+            --accent: #ed8936; /* Orange - Tension */
+            --food-color: #f6ad55;
+            --panel-bg: #ffffff;
+            --border-radius: 12px;
+            --font-main: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* --- Layout & Containers --- */
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .scene {
+            background: var(--panel-bg);
+            border-radius: var(--border-radius);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            padding: 30px;
+            text-align: center;
+            display: none; /* Hidden by default */
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .scene.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 { color: #2b6cb0; margin-bottom: 10px; }
+        h2 { color: #2d3748; }
+        p { margin-bottom: 20px; font-size: 1.1rem; }
+
+        .narrator-box {
+            background: #ebf8ff;
+            border-left: 5px solid #4299e1;
+            padding: 15px;
+            margin: 20px 0;
+            text-align: left;
+            font-style: italic;
+        }
+
+        /* --- Buttons --- */
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1.1rem;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            font-weight: bold;
+            display: inline-block;
+            margin: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(0,0,0,0.15);
+            filter: brightness(110%);
+        }
+
+        .btn-red { background-color: var(--secondary); }
+        .btn-orange { background-color: var(--accent); }
+        .btn-green { background-color: #48bb78; }
+
+        /* --- Scene 2: The Map --- */
+        .cafeteria-map {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .map-zone {
+            background: #fff;
+            border: 2px solid #e2e8f0;
+            border-radius: 15px;
+            padding: 20px;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .map-zone:hover {
+            border-color: var(--primary);
+            background: #f7fafc;
+        }
+
+        .zone-icon { font-size: 3rem; display: block; margin-bottom: 10px; }
+        .zone-title { font-weight: bold; font-size: 1.2rem; }
+        
+        @media (max-width: 600px) {
+            .cafeteria-map { grid-template-columns: 1fr; }
+        }
+
+        /* --- Modals (Popups for causes) --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 10px; right: 15px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #718096;
+        }
+
+        /* --- Interactive Mini-Games Styles --- */
+        
+        /* Militarism */
+        .stack-area {
+            height: 150px;
+            border-bottom: 4px solid #718096;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        .tray {
+            width: 80px;
+            height: 15px;
+            background: #ed8936;
+            margin-bottom: 2px;
+            border-radius: 2px;
+            border: 1px solid #c05621;
+        }
+
+        /* Alliances */
+        .alliance-table {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+        }
+        .student-group {
+            padding: 10px;
+            border: 2px dashed #ccc;
+            border-radius: 10px;
+        }
+        .student { font-size: 2rem; cursor: pointer; display: inline-block; }
+        .student.alert { animation: shake 0.5s infinite; filter: hue-rotate(90deg); }
+
+        /* Imperialism */
+        .pizza-war {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #edf2f7;
+            padding: 10px;
+            border-radius: 10px;
+        }
+        .pizza-slice { font-size: 2rem; cursor: pointer; user-select: none; transition: transform 0.1s; }
+        .pizza-slice:active { transform: scale(0.9); }
+        .anger-meter { 
+            height: 20px; background: #e2e8f0; border-radius: 10px; margin-top: 10px; overflow: hidden;
+        }
+        .anger-fill { height: 100%; background: red; width: 0%; transition: width 0.3s; }
+
+        /* Nationalism */
+        .pride-meter-container {
+            text-align: center;
+        }
+        .shout-text { font-weight: bold; color: var(--secondary); opacity: 0; transition: opacity 0.2s; }
+        .balkan-box {
+            background: #fff5f5; border: 1px solid #feb2b2; padding: 10px; margin-top: 15px; border-radius: 8px; font-size: 0.9rem;
+        }
+
+        /* Scene 3: The Spark */
+        .spark-container {
+            height: 300px;
+            position: relative;
+            background: #edf2f7;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        .character {
+            position: absolute;
+            bottom: 20px;
+            font-size: 4rem;
+        }
+        #princip { left: 20px; }
+        #ferdinand { right: 20px; }
+        
+        .meatball {
+            position: absolute;
+            left: 80px;
+            bottom: 50px;
+            font-size: 2rem;
+            display: none;
+        }
+
+        @keyframes flyMeatball {
+            0% { left: 80px; bottom: 50px; transform: rotate(0deg); }
+            100% { left: calc(100% - 80px); bottom: 60px; transform: rotate(720deg); }
+        }
+        
+        @keyframes explosion {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.5); opacity: 1; }
+            100% { transform: scale(2); opacity: 0; }
+        }
+
+        .boom {
+            position: absolute;
+            right: 20px;
+            bottom: 40px;
+            font-size: 5rem;
+            display: none;
+        }
+        
+        /* Scene 4: Domino Effect */
+        .domino-stage {
+            text-align: left;
+            margin: 20px 0;
+            min-height: 300px;
+        }
+        .domino-item {
+            display: flex;
+            align-items: center;
+            background: white;
+            padding: 10px 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border-left: 5px solid #cbd5e0;
+            opacity: 0;
+            transform: translateX(-20px);
+            transition: all 0.5s ease;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            /* Added for connector line positioning */
+            position: relative;
+            z-index: 2;
+        }
+        
+        /* Connector Line Effect */
+        .domino-item:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            left: 35px; /* Aligned with icon center */
+            bottom: -20px;
+            width: 4px;
+            height: 30px;
+            background: #cbd5e0;
+            z-index: 1;
+        }
+
+        .domino-item.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        .domino-icon {
+            font-size: 2rem;
+            margin-right: 15px;
+            min-width: 50px;
+            text-align: center;
+        }
+        .domino-text strong {
+            display: block;
+            color: var(--text-color);
+        }
+        .domino-text small {
+            color: #718096;
+        }
+
+        /* Styles for different domino types */
+        .type-start { border-left-color: #000; background: #e2e8f0; }
+        .type-aggressor { border-left-color: var(--secondary); background: #fff5f5; }
+        .type-ally { border-left-color: var(--primary); background: #ebf8ff; }
+        .type-neutral { border-left-color: #ecc94b; background: #fffff0; }
+
+
+        /* Scene 5: Analysis */
+        .slider-group { margin: 20px 0; text-align: left; }
+        .slider-group label { display: block; font-weight: bold; margin-bottom: 5px; }
+        input[type=range] { width: 100%; }
+        .feedback-box {
+            background: #e6fffa;
+            border: 1px solid #38b2ac;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        /* Utilities */
+        .hidden { display: none !important; }
+        .highlight { background-color: yellow; }
+        @keyframes shake {
+            0% { transform: translate(1px, 1px) rotate(0deg); }
+            10% { transform: translate(-1px, -2px) rotate(-1deg); }
+            20% { transform: translate(-3px, 0px) rotate(1deg); }
+            30% { transform: translate(3px, 2px) rotate(0deg); }
+            40% { transform: translate(1px, -1px) rotate(1deg); }
+            50% { transform: translate(-1px, 2px) rotate(-1deg); }
+            60% { transform: translate(-3px, 1px) rotate(0deg); }
+            70% { transform: translate(3px, 1px) rotate(-1deg); }
+            80% { transform: translate(-1px, -1px) rotate(1deg); }
+            90% { transform: translate(1px, 2px) rotate(0deg); }
+            100% { transform: translate(1px, -2px) rotate(-1deg); }
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="container" id="app">
+
+    <!-- SCENE 1: INTRO -->
+    <div id="scene-1" class="scene active">
+        <h1>🥪 The Great Cafeteria Food Fight of 1914</h1>
+        <div style="font-size: 5rem; margin: 20px;">🏫💥🥪</div>
+        <div class="narrator-box">
+            "You walk into the school cafeteria. Tension is rising. Students are forming cliques. Food trays are stacking up. Everyone thinks their group is the best. Suddenly… chaos."
+        </div>
+        <p>This is a simulation of how <strong>World War I</strong> started, using a high school cafeteria as a metaphor.</p>
+        <button class="btn" onclick="gotoScene(2)">➡ Enter the Cafeteria</button>
+    </div>
+
+    <!-- SCENE 2: THE HUB -->
+    <div id="scene-2" class="scene">
+        <h2>The Cafeteria Map</h2>
+        <p>Explore the four causes of tension before the fight breaks out. Click each zone.</p>
+        
+        <div class="cafeteria-map">
+            <!-- Militarism -->
+            <div class="map-zone" onclick="openModal('militarism')">
+                <span class="zone-icon">💪</span>
+                <div class="zone-title">The Muscle Table</div>
+                <small>(Militarism)</small>
+            </div>
+
+            <!-- Alliances -->
+            <div class="map-zone" onclick="openModal('alliances')">
+                <span class="zone-icon">🤝</span>
+                <div class="zone-title">Friend Groups</div>
+                <small>(Alliances)</small>
+            </div>
+
+            <!-- Imperialism -->
+            <div class="map-zone" onclick="openModal('imperialism')">
+                <span class="zone-icon">🍕</span>
+                <div class="zone-title">Table Grabbers</div>
+                <small>(Imperialism)</small>
+            </div>
+
+            <!-- Nationalism -->
+            <div class="map-zone" onclick="openModal('nationalism')">
+                <span class="zone-icon">🎉</span>
+                <div class="zone-title">School Pride Kids</div>
+                <small>(Nationalism)</small>
+            </div>
+        </div>
+
+        <div style="margin-top: 30px;">
+            <p>Once you understand the tension...</p>
+            <button class="btn btn-red" id="spark-btn" onclick="gotoScene(3)" disabled style="opacity: 0.5; cursor: not-allowed;">Wait... Explore all 4 zones first!</button>
+        </div>
+    </div>
+
+    <!-- SCENE 3: THE SPARK -->
+    <div id="scene-3" class="scene">
+        <h2>💥 The Spark</h2>
+        <div class="narrator-box">
+            "The cafeteria was already tense. One thrown meatball triggered everyone."
+        </div>
+        
+        <div class="spark-container">
+            <div id="princip" class="character">🙍‍♂️<br><small style="font-size:12px; display:block; background:white; padding:2px;">Princip</small></div>
+            <div id="ferdinand" class="character">🤴<br><small style="font-size:12px; display:block; background:white; padding:2px;">Archduke</small></div>
+            <div id="meatball" class="meatball">🧆</div>
+            <div id="boom" class="boom">💥</div>
+        </div>
+
+        <button class="btn btn-red" id="throw-btn" onclick="throwMeatball()">Throw Meatball</button>
+        <button class="btn hidden" id="aftermath-btn" onclick="gotoScene(4)">Watch the Chain Reaction ➡</button>
+    </div>
+
+    <!-- SCENE 4: THE DOMINO EFFECT (New Stage) -->
+    <div id="scene-4" class="scene">
+        <h2>⛓️ The Chain Reaction</h2>
+        <div class="narrator-box">
+            "The meatball (Assassination) has been thrown. Now, YOU control the chain reaction. Click to see how one event toppled the next."
+        </div>
+        
+        <div id="domino-list" class="domino-stage">
+            <!-- Items will appear here via JS -->
+        </div>
+
+        <button class="btn btn-green" id="next-domino-btn" onclick="nextDomino()">👆 Push Next Domino</button>
+        <button class="btn hidden" id="to-analysis-btn" onclick="gotoScene(5)">Why did this happen? (Analysis) ➡</button>
+        
+        <p id="domino-counter" style="margin-top:10px; color:#718096; font-size: 0.9rem;">Events triggered: 0/7</p>
+    </div>
+
+    <!-- SCENE 5: CONCLUSION -->
+    <div id="scene-5" class="scene">
+        <h2>📊 Analysis: Why?</h2>
+        <p>The meatball was just the spark. Drag the sliders to decide the REAL root causes.</p>
+
+        <div class="slider-group">
+            <label>Militarism (Weapons/Food Buildup)</label>
+            <input type="range" min="0" max="100" value="50" oninput="updateAnalysis()">
+        </div>
+        <div class="slider-group">
+            <label>Alliances (Friend Chains)</label>
+            <input type="range" min="0" max="100" value="50" oninput="updateAnalysis()">
+        </div>
+        <div class="slider-group">
+            <label>Imperialism (Fighting for Space)</label>
+            <input type="range" min="0" max="100" value="50" oninput="updateAnalysis()">
+        </div>
+        <div class="slider-group">
+            <label>Nationalism (Excessive Pride)</label>
+            <input type="range" min="0" max="100" value="50" oninput="updateAnalysis()">
+        </div>
+
+        <div class="feedback-box" id="feedback-text">
+            Adjust the sliders to see analysis.
+        </div>
+
+        <div class="narrator-box" style="margin-top: 30px;">
+            <strong>Final Thought:</strong><br>
+            "World War I didn’t start because of one meatball. It started because the cafeteria was already armed, divided, competitive, and proud."
+        </div>
+
+        <button class="btn" onclick="location.reload()">↺ Replay Simulation</button>
+    </div>
+
+</div>
+
+<!-- MODALS -->
+
+<!-- Militarism Modal -->
+<div id="modal-militarism" class="modal-overlay">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeModal()">×</span>
+        <h2>🍗 Militarism: The Arms Race</h2>
+        <div style="background:#f7fafc; padding:10px; border-radius:8px; margin-bottom:10px;">
+            <p><strong>Cafeteria:</strong> Students don't trust anyone. They are stockpiling extra mashed potatoes just in case.</p>
+            <p><strong>History:</strong> Countries like Germany and Britain competed to build the biggest armies and navies.</p>
+        </div>
+        
+        <div class="stack-area" id="food-stack">
+            <!-- Trays will appear here -->
+        </div>
+        <p>Ammo Count: <span id="ammo-count">0</span></p>
+        <button class="btn btn-orange" onclick="addTray()">Build Up Food Ammo</button>
+        <p id="militarism-msg" style="height: 40px; color: red; font-weight: bold;"></p>
+
+        <div style="margin-top:15px; border-top:1px solid #eee; padding-top:10px;">
+             <details>
+                <summary style="cursor:pointer; color:#4299e1; font-weight:bold;">Reflection: Why does this make war likely?</summary>
+                <p style="font-size:0.9rem; margin-top:5px;">If you have a hammer, everything looks like a nail. When countries spend millions on weapons, they are often eager to use them rather than talk things out.</p>
+            </details>
+        </div>
+    </div>
+</div>
+
+<!-- Alliances Modal -->
+<div id="modal-alliances" class="modal-overlay">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeModal()">×</span>
+        <h2>🧑‍🤝‍🧑 Alliances: The Chain Reaction</h2>
+        <div style="background:#f7fafc; padding:10px; border-radius:8px; margin-bottom:10px;">
+            <p><strong>Cafeteria:</strong> "If you hit my friend, I hit you!"</p>
+            <p><strong>History:</strong> Treaties meant a local conflict became a global war.</p>
+        </div>
+
+        <div style="text-align:center; margin: 15px 0;">
+            <button class="btn" id="alliance-toggle" onclick="toggleAlliances()">Alliances: OFF</button>
+        </div>
+
+        <div class="alliance-table">
+            <div class="student-group" id="group-a">
+                <h4>Table A (Entente)</h4>
+                <div class="student" onclick="hitStudent('a')">🙍‍♂️</div>
+                <div class="student" onclick="hitStudent('a')">🙍‍♀️</div>
+                <div class="student" onclick="hitStudent('a')">🙎‍♂️</div>
+            </div>
+            <div class="student-group" id="group-b">
+                <h4>Table B (Alliance)</h4>
+                <div class="student" onclick="hitStudent('b')">👱‍♂️</div>
+                <div class="student" onclick="hitStudent('b')">👱‍♀️</div>
+                <div class="student" onclick="hitStudent('b')">🙎‍♀️</div>
+            </div>
+        </div>
+        <p id="alliance-msg">Click a student to see what happens.</p>
+    </div>
+</div>
+
+<!-- Imperialism Modal -->
+<div id="modal-imperialism" class="modal-overlay">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeModal()">×</span>
+        <h2>🍕 Imperialism: The Land Grab</h2>
+        <div style="background:#f7fafc; padding:10px; border-radius:8px; margin-bottom:10px;">
+            <p><strong>Cafeteria:</strong> Fighting over limited pizza (resources).</p>
+            <p><strong>History:</strong> European nations competed for colonies in Africa and Asia.</p>
+        </div>
+
+        <div class="pizza-war">
+            <div>
+                <h4>Big Table</h4>
+                <div id="pizzas-left"></div>
+            </div>
+            <div style="font-size:2rem;">VS</div>
+            <div>
+                <h4>Small Table</h4>
+                <div id="pizzas-right"></div>
+            </div>
+        </div>
+
+        <div style="margin: 15px 0; text-align: center;">
+            <p>Click to grab a slice for the Big Table!</p>
+            <button class="btn btn-orange" onclick="grabPizza()">Grab Pizza 🍕</button>
+        </div>
+
+        <label>Rival Anger Meter:</label>
+        <div class="anger-meter">
+            <div class="anger-fill" id="anger-bar"></div>
+        </div>
+        <p id="imp-msg"></p>
+    </div>
+</div>
+
+<!-- Nationalism Modal -->
+<div id="modal-nationalism" class="modal-overlay">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeModal()">×</span>
+        <h2>🎉 Nationalism: Extreme Pride</h2>
+        <div style="background:#f7fafc; padding:10px; border-radius:8px; margin-bottom:10px;">
+            <p><strong>Cafeteria:</strong> "Our table is the BEST! Everyone else stinks!"</p>
+            <p><strong>History:</strong> Belief that your nation was superior to others.</p>
+        </div>
+
+        <div class="pride-meter-container">
+            <button class="btn" style="font-size:2rem; border-radius:50%; width:80px; height:80px;" onclick="boostPride()">📣</button>
+            <p>Click the megaphone!</p>
+            <div id="shout-display" style="min-height: 40px; font-size: 1.2rem;"></div>
+        </div>
+
+        <div class="balkan-box">
+            <strong>The "Balkan Table" (Powder Keg):</strong><br>
+            A small table (Serbia) wanted to be free from a bigger table's rules (Austria-Hungary). Their pride was explosive.
+        </div>
+    </div>
+</div>
+
+<script>
+    // State Tracking
+    let visited = {
+        militarism: false,
+        alliances: false,
+        imperialism: false,
+        nationalism: false
+    };
+
+    // Navigation
+    function gotoScene(n) {
+        document.querySelectorAll('.scene').forEach(el => el.classList.remove('active'));
+        document.getElementById(`scene-${n}`).classList.add('active');
+    }
+
+    // Modal Logic
+    function openModal(type) {
+        document.getElementById(`modal-${type}`).style.display = 'flex';
+        visited[type] = true;
+        checkProgress();
+    }
+
+    function closeModal() {
+        document.querySelectorAll('.modal-overlay').forEach(el => el.style.display = 'none');
+    }
+
+    function checkProgress() {
+        // Enable next button only if all 4 visited
+        if(visited.militarism && visited.alliances && visited.imperialism && visited.nationalism) {
+            const btn = document.getElementById('spark-btn');
+            btn.disabled = false;
+            btn.style.opacity = 1;
+            btn.style.cursor = 'pointer';
+            btn.innerText = "Proceed to The Spark ➡";
+        }
+    }
+
+    // --- MINI GAME 1: MILITARISM ---
+    let ammo = 0;
+    function addTray() {
+        if(ammo < 10) {
+            ammo++;
+            const tray = document.createElement('div');
+            tray.className = 'tray';
+            document.getElementById('food-stack').appendChild(tray);
+            document.getElementById('ammo-count').innerText = ammo;
+            
+            const msg = document.getElementById('militarism-msg');
+            if(ammo > 3) msg.innerText = "Tension rising...";
+            if(ammo > 7) msg.innerText = "The other tables are getting nervous!";
+        }
+    }
+
+    // --- MINI GAME 2: ALLIANCES ---
+    let alliancesOn = false;
+    function toggleAlliances() {
+        alliancesOn = !alliancesOn;
+        const btn = document.getElementById('alliance-toggle');
+        btn.innerText = alliancesOn ? "Alliances: ON (Chain Reaction!)" : "Alliances: OFF";
+        btn.classList.toggle('btn-red');
+        document.getElementById('alliance-msg').innerText = "Try clicking a student now.";
+        
+        // Reset visuals
+        document.querySelectorAll('.student').forEach(el => el.classList.remove('alert'));
+    }
+
+    function hitStudent(group) {
+        if(!alliancesOn) {
+            document.getElementById('alliance-msg').innerText = "Only that one student gets mad.";
+            return;
+        }
+
+        // Trigger chain reaction
+        const allStudents = document.querySelectorAll('.student');
+        allStudents.forEach(s => s.classList.add('alert'));
+        document.getElementById('alliance-msg').innerText = "ALARM! Because of Alliances, EVERYONE is forced to stand up and fight!";
+    }
+
+    // --- MINI GAME 3: IMPERIALISM ---
+    let pizzaCount = 0;
+    function grabPizza() {
+        if(pizzaCount < 10) {
+            pizzaCount++;
+            // Update visual (simple text or emoji add)
+            const p = document.createElement('span');
+            p.innerText = "🍕";
+            document.getElementById('pizzas-left').appendChild(p);
+
+            // Update anger meter
+            const anger = pizzaCount * 10;
+            document.getElementById('anger-bar').style.width = anger + "%";
+
+            const msg = document.getElementById('imp-msg');
+            if(pizzaCount > 5) {
+                msg.innerText = "The Small Table is furious! You're taking all the territory!";
+                msg.style.color = "red";
+            }
+        }
+    }
+
+    // --- MINI GAME 4: NATIONALISM ---
+    const shouts = ["OUR TABLE ROCKS!", "WE ARE NUMBER 1!", "DOWN WITH THE OTHERS!", "WE WILL WIN!"];
+    function boostPride() {
+        const display = document.getElementById('shout-display');
+        const randomShout = shouts[Math.floor(Math.random() * shouts.length)];
+        
+        // Visual effect
+        display.style.opacity = 0;
+        setTimeout(() => {
+            display.innerText = randomShout;
+            display.style.opacity = 1;
+            display.style.fontSize = (1.2 + Math.random()) + "rem"; // Random size increase
+            display.style.color = Math.random() > 0.5 ? '#e53e3e' : '#2b6cb0';
+        }, 200);
+    }
+
+    // --- SCENE 3: THE SPARK ---
+    function throwMeatball() {
+        const mb = document.getElementById('meatball');
+        const boom = document.getElementById('boom');
+        const ferd = document.getElementById('ferdinand');
+        
+        mb.style.display = 'block';
+        mb.style.animation = 'flyMeatball 1s forwards cubic-bezier(0.25, 1, 0.5, 1)';
+
+        document.getElementById('throw-btn').style.display = 'none';
+
+        setTimeout(() => {
+            // Impact
+            mb.style.display = 'none';
+            boom.style.display = 'block';
+            boom.style.animation = 'explosion 0.5s forwards';
+            ferd.innerText = "😵"; // Dead emoji
+            
+            setTimeout(() => {
+                document.getElementById('aftermath-btn').classList.remove('hidden');
+            }, 1000);
+        }, 1000);
+    }
+    
+    // --- SCENE 4: DOMINO EFFECT LOGIC ---
+    const dominoEvents = [
+        { icon: "😡", type: "type-start", title: "June 28, 1914", desc: "The Assassination happens. Austria-Hungary is furious." },
+        { icon: "🇦🇹", type: "type-aggressor", title: "July 28", desc: "Austria-Hungary blames Serbia and declares war." },
+        { icon: "🇷🇺", type: "type-ally", title: "July 30", desc: "Russia (Serbia's friend) prepares its army to help." },
+        { icon: "🇩🇪", type: "type-aggressor", title: "August 1", desc: "Germany (Austria's friend) gets mad at Russia and declares war." },
+        { icon: "🇫🇷", type: "type-ally", title: "August 3", desc: "France (Russia's friend) joins the fight against Germany." },
+        { icon: "🚶", type: "type-neutral", title: "August 4", desc: "Germany invades Belgium (Neutral) to get to France." },
+        { icon: "🇬🇧", type: "type-ally", title: "August 4 (Late)", desc: "Great Britain protects Belgium and declares war on Germany." }
+    ];
+
+    let currentDominoIndex = 0;
+
+    function nextDomino() {
+        if(currentDominoIndex >= dominoEvents.length) return;
+
+        const event = dominoEvents[currentDominoIndex];
+        const stage = document.getElementById('domino-list');
+        
+        const item = document.createElement('div');
+        item.className = `domino-item ${event.type}`;
+        item.innerHTML = `
+            <div class="domino-icon">${event.icon}</div>
+            <div class="domino-text">
+                <strong>${event.title}</strong>
+                <span>${event.desc}</span>
+            </div>
+        `;
+        stage.appendChild(item);
+        
+        // Trigger animation next frame
+        requestAnimationFrame(() => {
+            item.classList.add('visible');
+        });
+
+        // Scroll to ensure the new item is visible
+        setTimeout(() => {
+             item.scrollIntoView({ behavior: 'smooth', block: 'end' });
+        }, 100);
+
+        currentDominoIndex++;
+        document.getElementById('domino-counter').innerText = `Events triggered: ${currentDominoIndex}/${dominoEvents.length}`;
+
+        // Check if finished
+        if(currentDominoIndex >= dominoEvents.length) {
+            document.getElementById('next-domino-btn').style.display = 'none';
+            document.getElementById('to-analysis-btn').classList.remove('hidden');
+        }
+    }
+
+    // Deprecated the old startDominos function as it is replaced by interactive button above
+    function startDominos() {
+        // This function is kept empty or removed to prevent errors if referenced elsewhere, 
+        // though the button calling it was removed in HTML updates.
+    }
+
+    // --- SCENE 5: ANALYSIS ---
+    function updateAnalysis() {
+        const inputs = document.querySelectorAll('input[type=range]');
+        let total = 0;
+        inputs.forEach(i => total += parseInt(i.value));
+
+        const feedback = document.getElementById('feedback-text');
+        
+        // Simple logic to generate feedback based on which slider is highest
+        let maxVal = 0;
+        let dominantCause = "";
+        const causes = ["Militarism", "Alliances", "Imperialism", "Nationalism"];
+        
+        inputs.forEach((input, index) => {
+            if(parseInt(input.value) > maxVal) {
+                maxVal = parseInt(input.value);
+                dominantCause = causes[index];
+            }
+        });
+
+        if(dominantCause === "Militarism") {
+            feedback.innerHTML = "You think <strong>Militarism</strong> was key. Indeed, if the cafeteria wasn't full of 'weapons' (food trays), the fight might not have been so big.";
+        } else if (dominantCause === "Alliances") {
+            feedback.innerHTML = "You blame <strong>Alliances</strong>. Correct—without these treaties, the conflict might have stayed between Serbia and Austria-Hungary.";
+        } else if (dominantCause === "Imperialism") {
+            feedback.innerHTML = "You selected <strong>Imperialism</strong>. The jealousy over colonies (tables) definitely created the deep anger that fueled the war.";
+        } else if (dominantCause === "Nationalism") {
+            feedback.innerHTML = "You chose <strong>Nationalism</strong>. The intense pride and hatred of others made compromise impossible.";
+        } else {
+            feedback.innerHTML = "It seems you think it was a mix of everything. Historians agree—it was a complex web of all four causes!";
+        }
+    }
+
+    // Close modals on outside click
+    window.onclick = function(event) {
+        if (event.target.classList.contains('modal-overlay')) {
+            closeModal();
+        }
+    }
+</script>
+
+</body>
+</html>
